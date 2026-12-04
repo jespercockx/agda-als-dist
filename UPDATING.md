@@ -24,20 +24,30 @@ version in the language server (`ALS_AGDA_FLAG`).
 - ALS: check `agda-web/agda-language-server` for a commit that supports the
   new Agda version. The Cabal file declares one flag per supported Agda
   (`Agda-2-6-4`, `Agda-2-7-0`, `Agda-2-8-0`, …); pick the matching
-  `ALS_AGDA_FLAG`. Note its commit SHA as `ALS_REVISION`.
-- Agda: check `agda-web/agda` for the revision the ALS expects (its build
-  instructions or CI usually name it). Note it as `AGDA_REVISION`.
-- ghc-wasm-meta: Agda's WASM build is pinned to a GHC flavour. If the new
-  Agda needs a newer GHC, bump `GHC_WASM_META_FLAVOUR` and pick a
-  `ghc-wasm-meta` revision that ships it as `GHC_WASM_META_REVISION`.
-  Otherwise keep both.
+  `ALS_AGDA_FLAG`. Note its commit SHA as `ALS_REVISION`. Use a revision whose
+  CI actually builds and tests the target Agda (a `stack-*-Agda-<ver>.yaml` or
+  a matrix entry in `.github/workflows/test.yaml`), not a WIP branch that only
+  pins a release candidate.
+- Agda: use the `agda-web/agda` branch that mirrors the final `agda/agda`
+  release (for example `agda/release-2.9.0`, the peeled `v2.9.0` tag); the
+  ALS's Stack files or CI name the version to match. Note the commit SHA as
+  `AGDA_REVISION`.
+- stdlib: pick the `agda-stdlib` tag whose `CHANGELOG.md` says it was tested
+  with the new Agda. That is often a patch release (Agda 2.9.0 uses 2.4.1, not
+  2.4). Note it as `STDLIB_VERSION`.
+- ghc-wasm-meta: Agda's WASM build is pinned to a GHC flavour (`flake.nix`
+  selects it). If the new Agda needs a newer GHC, bump
+  `GHC_WASM_META_FLAVOUR` and pick a `ghc-wasm-meta` revision that ships it as
+  `GHC_WASM_META_REVISION`. Otherwise keep both.
 
 ## 2. Set the version on `main`
 
-All work happens on `main`, the repository's only branch. Check it out:
+All work happens on `main`, the repository's only branch. Check it out and
+make sure it is current:
 
 ```sh
 git checkout main
+git pull --ff-only
 ```
 
 ## 3. Edit `config/version.env`
@@ -87,6 +97,10 @@ node scripts/compute-manifest.mjs
 Host requirements: `git curl tar gzip zip unzip xz autoreconf alex happy
 wasm-opt` plus the toolchain above.
 
+The language server's Cabal file is generated from `package.yaml`. Newer ALS
+revisions no longer commit it, so `build-als-wasm.sh` runs hpack to produce it,
+fetching a pinned binary unless `hpack` is on `PATH` (`HPACK` overrides that).
+
 The local path exists so maintainers can reproduce and debug a CI build.
 
 ## 6. Verify
@@ -117,7 +131,8 @@ git commit -m "Add Agda <ver> configuration"
 git push origin main
 ```
 
-Then tag `main` to trigger a release (`v<agda>-als-<sha>`):
+Then tag `main` to trigger a release. The tag is `v<agda>-als-<sha>`, where
+`<sha>` is the first seven hex digits of `ALS_REVISION`:
 
 ```sh
 git tag v2.9.0-als-<short-sha>
@@ -131,10 +146,18 @@ release with the wasm, its gzip copy, both archives, the interface archive,
 and the manifest. The released files are exactly the ones verified in the run.
 
 Pushing `main` with a changed `config/version.env` starts Build WASM, which
-fills the cache under the new key; a tag cut afterwards restores it. The
-cache is scoped to the default branch so any tag can read it, but it expires
-if untouched for long enough, in which case the tag falls back to compiling
-the wasm itself (an hour-long job).
+fills the cache under the new key; wait for that run to succeed before pushing
+the tag, so the tag restores the cache instead of recompiling. The cache is
+scoped to the default branch so any tag can read it, but it expires if
+untouched for long enough, in which case the tag falls back to compiling the
+wasm itself (an hour-long job).
+
+## 8. Record the release in the README
+
+Add the new release to the table in `README.md`, and refresh the versioned
+examples there (sample tag, asset names, manifest, version banner) so they
+describe the latest release. Commit to `main`; documentation-only changes do
+not trigger a WASM rebuild.
 
 ## Interfaces
 
