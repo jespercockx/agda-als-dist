@@ -22,7 +22,7 @@ repository distributes that full set, complementing `agda-wasm-dist`. See
 ## Releases
 
 Each supported Agda release gets one GitHub Release, tagged
-`v<agda>-als-<sha>` (for example `v2.8.0-als-e6541f8`). The built artifacts
+`v<agda>-als-<sha>` (for example `v2.9.0-als-45d1b85`). The built artifacts
 described below are attached to the release as release assets. Download them
 from the release page or its
 `https://github.com/jespercockx/agda-als-dist/releases/download/<tag>/<asset>`
@@ -31,10 +31,11 @@ just the build machinery.
 
 | Release | Agda | ALS file | stdlib |
 | --- | --- | --- | --- |
+| [`v2.9.0-als-45d1b85`](https://github.com/jespercockx/agda-als-dist/releases/tag/v2.9.0-als-45d1b85) | 2.9.0 | `als-2.9ext.wasm` | 2.4.1 |
 | [`v2.8.0-als-e6541f8`](https://github.com/jespercockx/agda-als-dist/releases/tag/v2.8.0-als-e6541f8) | 2.8.0 | `als-2.8ext.wasm` | 2.3 |
 
 This repository carries the build machinery, the documentation, and the version
-pins in `config/version.env`. Each releases is built from a tagged commit on
+pins in `config/version.env`. Each release is built from a tagged commit on
 `main`. [`UPDATING.md`](UPDATING.md) contains instructions for adding a new
 release.
 
@@ -63,7 +64,7 @@ Agda 2.8 and later look for interfaces only under `_build/<agdaVersion>/agda/`
 them exactly where Agda will look:
 
 ```text
-lib/prim/_build/2.8.0/agda/Agda/Builtin/Nat.agdai
+lib/prim/_build/2.9.0/agda/Agda/Builtin/Nat.agdai
 ```
 
 `dist-manifest.json` also records this location as `data.interfaceDir`.
@@ -75,14 +76,14 @@ lib/prim/_build/2.8.0/agda/Agda/Builtin/Nat.agdai
 Download the assets (and verify them against the manifest):
 
 ```sh
-tag=v2.8.0-als-e6541f8
+tag=v2.9.0-als-45d1b85
 base=https://github.com/jespercockx/agda-als-dist/releases/download/$tag
 curl -fLO "$base/dist-manifest.json"
-curl -fLO "$base/als-2.8ext.wasm"
-curl -fLO "$base/als-2.8ext.wasm.gz"
+curl -fLO "$base/als-2.9ext.wasm"
+curl -fLO "$base/als-2.9ext.wasm.gz"
 curl -fLO "$base/agda-data.zip"
-curl -fLO "$base/agda-stdlib-2.3.zip"
-curl -fLO "$base/interfaces-2.8.0.zip"
+curl -fLO "$base/agda-stdlib-2.4.1.zip"
+curl -fLO "$base/interfaces-2.9.0.zip"
 ```
 
 Extract the archives into your site's static files, and serve it same-origin.
@@ -103,36 +104,36 @@ exactly the wasm and that the interface archive holds the recorded number of
 ```json
 {
   "schemaVersion": 1,
-  "agdaVersion": "2.8.0",
-  "stdlibVersion": "2.3",
+  "agdaVersion": "2.9.0",
+  "stdlibVersion": "2.4.1",
   "pins": {
-    "als": "e65419f89e3152c2922e948b3e4d24580172bc6a",
-    "agda": "e2f8c69414fa115328280ecc4de1d2b7a23be7fa",
+    "als": "45d1b8508dfd3025a8645848ca67809f42bbbc99",
+    "agda": "da046d6903b7f587f5add669650e52f378f57834",
     "ghcWasmMeta": "c3f44696d29aaeadd755d69c51735954bfcd59db",
     "ghcWasmMetaFlavour": "9.10",
     "entropy": "0.4.1.11"
   },
   "wasm": {
-    "path": "als-2.8ext.wasm",
-    "compressedPath": "als-2.8ext.wasm.gz",
-    "byteLength": 32998899,
-    "sha256": "629af8a86004…",
-    "compressedByteLength": 10186498,
+    "path": "als-2.9ext.wasm",
+    "compressedPath": "als-2.9ext.wasm.gz",
+    "byteLength": 36367331,
+    "sha256": "2dacb322e5cf…",
+    "compressedByteLength": 11270158,
     "compressedSha256": "…",
-    "cacheBust": "629af8a86004"
+    "cacheBust": "2dacb322e5cf"
   },
   "data": {
     "path": "agda-data.zip",
-    "byteLength": 574839,
+    "byteLength": 564292,
     "sha256": "…",
-    "interfaceDir": "lib/prim/_build/2.8.0/agda"
+    "interfaceDir": "lib/prim/_build/2.9.0/agda"
   },
-  "stdlib": { "path": "agda-stdlib-2.3.zip", "byteLength": 1972500, "sha256": "…" },
+  "stdlib": { "path": "agda-stdlib-2.4.1.zip", "byteLength": 2045371, "sha256": "…" },
   "interfaces": {
-    "asset": "interfaces-2.8.0.zip",
-    "byteLength": 165547885,
+    "asset": "interfaces-2.9.0.zip",
+    "byteLength": 135091160,
     "sha256": "…",
-    "count": 1153,
+    "count": 1187,
     "root": "src"
   }
 }
@@ -150,8 +151,8 @@ and additionally runs the produced wasm under `wasmtime`, asserting that it
 reports its version:
 
 ```
-$ wasmtime run als-2.8ext.wasm --version
-Agda v2.8.0 Language Server v6 (WebAssembly build RAW)
+$ wasmtime run als-2.9ext.wasm --version
+Agda v2.9.0 Language Server v11 (WebAssembly build)
 ```
 
 ## Building
