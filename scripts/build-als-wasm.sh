@@ -16,6 +16,7 @@
 #   AGDA_WASM_OUTPUT    output .wasm path (default <repo>/<ALS_WASM_NAME>.wasm)
 #   WASM_CABAL          wasm32-wasi-cabal executable
 #   WASM_OPT            wasm-opt executable
+#   HPACK               hpack executable (fetched if not on PATH)
 
 set -euo pipefail
 
@@ -98,6 +99,22 @@ fi
   cd "$source_dir/wasm-submodules/network"
   autoreconf -i
 )
+
+# The package definition lives in package.yaml; hpack generates the .cabal file
+# that Cabal reads. Newer ALS revisions no longer commit the generated file, so
+# generate it here. HPACK selects the executable; a pinned static binary is
+# fetched into the work directory otherwise.
+hpack_bin=${HPACK:-$(command -v hpack || true)}
+if [[ -z "$hpack_bin" ]]; then
+  hpack_bin="$work_dir/hpack"
+  if [[ ! -x "$hpack_bin" ]]; then
+    echo "Fetching hpack"
+    curl -fsSL https://github.com/sol/hpack/releases/download/0.38.3/hpack_linux.gz |
+      gunzip > "$hpack_bin"
+    chmod +x "$hpack_bin"
+  fi
+fi
+( cd "$source_dir" && "$hpack_bin" )
 
 cp "$source_dir/cabal.project.wasm32" "$source_dir/cabal.project"
 
